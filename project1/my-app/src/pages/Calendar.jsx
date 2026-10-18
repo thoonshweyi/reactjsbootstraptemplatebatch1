@@ -153,7 +153,7 @@ const loadInitialEvents = ()=>{
 const Calendar = ()=>{
     const getToday = dateFormat(new Date());
 
-    const [events,setEvents] = useState(initialEvents);
+    const [events,setEvents] = useState(loadInitialEvents);
     const [selectedDate, setSelectedDate] = useState(getToday); // 2026-08-20
     const [currentDate, setCurrentDate] = useState(new Date()); // Sun Sep 27 2026 18:06:48 GMT+0630 (Myanmar Time)
 
@@ -224,11 +224,16 @@ const Calendar = ()=>{
     },[events, search, typeFilter]);
 
     const selectedEvents = useMemo(()=>{
-        return filterEvents.filter(filterEvent => filterEvent.date === selectedDate);
+        return filterEvents.filter(filterEvent => filterEvent.date === selectedDate).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
     },[filterEvents,selectedDate]);
 
     const upcomingEvents = useMemo(()=>{
-        return filterEvents.filter(filterEvent => filterEvent.date >= getToday).slice(0,5);
+        return filterEvents.filter(filterEvent => filterEvent.date >= getToday).sort((a,b)=>{
+            const firstDate = `${a.date} ${a.startTime}`;
+            const secondDate = `${b.date} ${b.startTime}`;
+
+            return firstDate.localeCompare(secondDate);
+        }).slice(0,5);
     },[filterEvents,getToday]);
 
     const monthEventCount = useMemo(()=>{
@@ -272,9 +277,7 @@ const Calendar = ()=>{
         setShowModal(true); 
     };
 
-    const submitHandler = ()=>{
 
-    };
 
     const onHide = ()=>{
         setEditingId(null);
@@ -282,8 +285,65 @@ const Calendar = ()=>{
         setShowModal(false);
     };
 
-    const changeHandler = ()=>{
+    const changeHandler = (event)=>{
+        const {name,value} = event.target;
 
+        setFormData(currentDate => ({
+            ...currentDate,
+            [name]: value
+        }));
+
+    };
+
+    const submitHandler = (e)=>{
+        e.preventDefault();
+
+        if(!formData.title.trim()){
+            setFormError("Event title is required.");
+            return;
+        }
+
+        if(!formData.date){
+            setFormError("Event date is required.");
+            return;
+        }
+
+        if(!formData.startTime || !formData.endTime){
+            setFormError("Start time and end time required.");
+            return;
+        }
+
+        if(formData.endTime <= formData.startTime){
+            setFormError("End time must be later than start time.");
+            return;
+        }
+
+        const formEventData = {
+            ...formData,
+            title: formData.title.trim(),
+            location: formData.location.trim(),
+            description: formData.description.trim(),
+        };
+
+        if(editingId !== null){
+            // edit
+            setEvents(currentEvents => currentEvents.map(currentEvent => currentEvent.id === editingId ? {...currentEvent,...formEventData} : currentEvent))
+        }else{
+            // create
+            const newEvent = {
+                id: Date.now(),
+                ...formEventData
+            };
+
+            setEvents(currentEvents=>[
+                ...currentEvents,
+                newEvent
+            ])
+        }
+
+        setCurrentDate(dateFormatToOriginal(formData.date));
+        setSelectedDate(formData.date);
+        onHide();
     };
 
     const deleteHandler = (id)=>{
@@ -330,6 +390,10 @@ const Calendar = ()=>{
                     .day-number{
                         width: 28px;
                         height: 28px;
+                    }
+
+                    .calendar-event{
+                        font-size: 9px;
                     }
                 `}</style>
             }
@@ -460,6 +524,9 @@ const Calendar = ()=>{
                             {
                                 calendarDays.map(date=>{
                                     const dateKey = dateFormat(date);
+
+                                    const dayEvents = filterEvents.filter(filterEvent => filterEvent.date === dateKey).sort((a,b)=> String(a.startTime).localeCompare(String(b.startTime)));
+
                                     const isToday = getToday === dateKey;
                                     const isSelected = selectedDate === dateKey;
 
@@ -477,6 +544,21 @@ const Calendar = ()=>{
                                     return (
                                         <button type="button" className={dayClasss} key={dateKey} onClick={()=>selectDay(date)} onDoubleClick={()=>opencreateModal(dateKey)}>
                                             <span className={`d-inline-flex justify-content-center align-items-center rounded-circle small fw-semibold day-number ${isToday ? 'bg-primary text-white' : ''}`}>{date.getDate()}</span>
+                                            {
+                                                dayEvents.slice(0,3).map(dayEvent => {
+                                                    const eventType = getEventType(dayEvent.type);
+
+                                                    return (
+                                                        <span className={`d-block text-truncate px-2 py-1 mt-1 bg-${eventType.color} bg-opacity-10 text-${eventType.color} calendar-event`} key={dayEvent.id} title={`${dayEvent.title} - ${timeFormatToOriginal(dayEvent.startTime)}`}>
+                                                            {timeFormatToOriginal(dayEvent.startTime)} {" . "} {dayEvent.title}
+                                                        </span>
+                                                    )
+                                                })
+                                            }
+
+                                            {
+                                                dayEvents.length > 3 && (<small className="d-block text-muted mt-1"> + {dayEvents.length - 3} more</small>)
+                                            }
                                         </button>
                                     )
                                 })
@@ -487,9 +569,11 @@ const Calendar = ()=>{
 
                 {/* Right Sidebar */}
                 <div className="col-md-3">
+
+                    {/* Selected Date */}
                     <div className="card border-0 shadow-sm mb-4">
                         <div className="card-header bg-white">
-                            <h6 className="fw-bold mb-1">Selected Day</h6>
+                            <h6 className="fw-bold mb-1">Selected Date</h6>
                             <small className="text-muted">
                                 {
                                     dateFormatToOriginal(selectedDate).toLocaleDateString("en-us",{
@@ -557,6 +641,7 @@ const Calendar = ()=>{
                         </div>
                     </div>
 
+                    {/* Upcoming Events */}
                     <div className="card border-0 shadow-sm mb-4">
                         <div className="card-header bg-white">
                             <h6 className="fw-bold mb-1">Upcoming Events</h6>
@@ -600,7 +685,7 @@ const Calendar = ()=>{
                         }
                     }}>
                         <div className="modal-dialog modal-lg modal-dialog-center modal-dialog-scrollable">
-                            <form className="modal-content" onSubmit={submitHandler}>
+                            <form className="modal-content" onSubmit={event=>submitHandler(event)}>
                                 <div className="modal-header">
                                     <h6 className="modal-title">{editingId !== null ? "Edit Event": "Create New Event"}</h6>
                                     <button type="button" className="btn-close" onClick={onHide}></button>
