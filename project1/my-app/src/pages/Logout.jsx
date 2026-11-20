@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaCheckCircle, FaClock, FaDesktop, FaExclamationTriangle, FaGlobeAsia, FaKey, FaLaptop, FaLock, FaMapMarkerAlt, FaMobileAlt, FaShieldAlt, FaSignOutAlt, FaSpinner, FaUserShield } from "react-icons/fa";
 import {useNavigate} from "react-router";
 
@@ -37,8 +37,44 @@ const Logout = ()=>{
     const goToDashboard = ()=>navigate("/dashboard",{replace:true});
     const goToLoginNow = ()=>navigate(LOGIN_PATH,{replace:true});
 
-    const logoutHandler = ()=>{
+    useEffect(()=>{
+        if(stage !== 'processing') return;
 
+        const logoutTimer = window.setTimeout(()=>{
+            try{
+                // Remove only authentication data.
+                // eg: auth_token
+                // eg. refresh_token
+                // eg. current_user
+
+                setStage('success');
+            }catch{
+                setError("Logout could not be completed. Please try agin.");
+                setStage('confirm');
+            }
+        },1200); // 1.2s
+
+        return ()=>window.clearTimeout(logoutTimer);
+    },[stage]);
+
+    useEffect(()=>{
+        if(stage !== 'success') return;
+
+        if(countdown === 0){
+            navigate(LOGIN_PATH,{replace:true});
+            true;
+        }
+
+        const countdownTimer = window.setTimeout(()=>{
+            setCountdown(value=>value -1);
+        },1000); // 1s
+
+        return ()=>window.clearTimeout(countdownTimer); // ****
+    },[stage, countdown, navigate]);
+
+    const logoutHandler = ()=>{
+        setError("");
+        setStage('processing');
     };
 
 
@@ -148,7 +184,7 @@ const Logout = ()=>{
                     width: 90px;
                     height: 90px;
                     background: #898dd9;
-                    color: #777;
+                    color: blue;
                     border-radius: 12px;
                     font-size: 35px;
                     border-radius: 50%;
@@ -174,7 +210,7 @@ const Logout = ()=>{
                     width: 90px;
                     height: 90px;
                     background: #898dd9;
-                    color: #777;
+                    color: blue;
                     border-radius: 12px;
                     font-size: 35px;
                     border-radius: 50%;
@@ -221,90 +257,95 @@ const Logout = ()=>{
                             </div>
                         </div>
                         <div className="col-md-7">
-                            <div className="p-4">
-                                <div className="text-center mb-4">
-                                    <span className="user-avatar mb-3">KK</span>
-                                    <h4 className="fw-bold mb-1">Ready to leave?</h4>
-                                    <p className="text-muted mb-0">You are signed in as Kyaw Kyaw.</p>
-                                    <small className="text-muted">kyawkyaw@example.com</small>
-                                </div>
 
-                                {
-                                    error && (
-                                        <div className="alert alert-danger border-0 rounded-4">
-                                            <FaExclamationTriangle className="me-2" />
-                                        </div>
-                                    )
-                                }
+                            {
+                                stage === 'confirm' &&
+                                <div className="p-4">
+                                    <div className="text-center mb-4">
+                                        <span className="user-avatar mb-3">KK</span>
+                                        <h4 className="fw-bold mb-1">Ready to leave?</h4>
+                                        <p className="text-muted mb-0">You are signed in as Kyaw Kyaw.</p>
+                                        <small className="text-muted">kyawkyaw@example.com</small>
+                                    </div>
 
-                                <div className="session-item p-3 mb-3">
-                                    <div className="d-flex align-items-center gap-3">
-                                        <span className="session-icon"><FaDesktop/></span>
-
-                                        <div className="flex-grow-1">
-                                            <div className="d-flex justify-content-between align-items-center gap-2">
-                                                <h6 className="small fw-semibold mb-1">Ubuntu Desktip - Chrome</h6>
-                                                <span className="badge bg-success bg-opacity-10 text-success">Current</span>
+                                    {
+                                        error && (
+                                            <div className="alert alert-danger border-0 rounded-4">
+                                                <FaExclamationTriangle className="me-2" />
                                             </div>
+                                        )
+                                    }
 
-                                            <div className="small text-muted mb-0">
-                                                <FaMapMarkerAlt className="me-1" /> Yangon, Myanmar
-                                                <span className="mx-2"></span>
-                                                <FaClock className="me-1" /> Active Now
+                                    <div className="session-item p-3 mb-3">
+                                        <div className="d-flex align-items-center gap-3">
+                                            <span className="session-icon"><FaDesktop/></span>
+
+                                            <div className="flex-grow-1">
+                                                <div className="d-flex justify-content-between align-items-center gap-2">
+                                                    <h6 className="small fw-semibold mb-1">Ubuntu Desktip - Chrome</h6>
+                                                    <span className="badge bg-success bg-opacity-10 text-success">Current</span>
+                                                </div>
+
+                                                <div className="small text-muted mb-0">
+                                                    <FaMapMarkerAlt className="me-1" /> Yangon, Myanmar
+                                                    <span className="mx-2"></span>
+                                                    <FaClock className="me-1" /> Active Now
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
+
+                                    <label className={`d-flex align-items-start gap-3 p-3 mb-3 logout-option ${logoutAllDevices ? 'active' : ''}`}>
+                                        <input type="checkbox" className="form-check-input mb-1" checked={logoutAllDevices} onChange={(event)=> setLogoutAllDevices(event.target.checked)}/>
+                                        <span>
+                                            <strong className="d-block small mb-1">Log out from all devices.</strong>
+                                            <small className="text-muted">End {ACTIVE_SESSIONS.length} active sessions, including phones and other computers.</small>
+                                        </span>
+                                    </label>
+
+                                    {
+                                        logoutAllDevices && (
+                                            <div className="bg-light rounded-4 p-3 mb-4">
+                                                {
+                                                    ACTIVE_SESSIONS.map(session=>{
+                                                        const DeviceIcon = session.icon;
+                                                        return (
+                                                            <div className="d-flex align-items-center gap-2 py-2" key={session.id}>
+                                                                <DeviceIcon className="text-secondary" />
+                                                                <span className="small flex-grow-1">{session.device}</span>
+                                                                <small className="text-muted">{session.activity}</small>
+                                                            </div>
+                                                        )
+                                                    })
+                                                }
+                                            </div>
+                                        )
+                                    }
+
+                                    <div className="alert alert-warning border-0 rounded-4 small">
+                                        <FaExclamationTriangle className="me-2" /> Unsaved forms or drafts in this session may be lost.
+                                    </div>
+
+                                    <div className="d-grid gap-2">
+                                        <button className="btn btn-danger btn-lg" onClick={logoutHandler}>
+                                            <FaSignOutAlt className="mb-2" /> {logoutAllDevices ? 'Log Out All Devices' : 'Yes, Log Me Out.'}
+                                        </button>
+
+                                        <button className="btn btn-light" onClick={goToDashboard}>
+                                            <FaSignOutAlt className="mb-2" /> Return to Dashboard
+                                        </button>
+                                    </div>
+                                
                                 </div>
+                            }
 
-                                <label className={`d-flex align-items-start gap-3 p-3 mb-3 logout-option ${logoutAllDevices ? 'active' : ''}`}>
-                                    <input type="checkbox" className="form-check-input mb-1" checked={logoutAllDevices} onChange={(event)=> setLogoutAllDevices(event.target.checked)}/>
-                                    <span>
-                                        <strong className="d-block small mb-1">Log out from all devices.</strong>
-                                        <small className="text-muted">End {ACTIVE_SESSIONS.length} active sessions, including phones and other computers.</small>
-                                    </span>
-                                </label>
-
-                                {
-                                    logoutAllDevices && (
-                                        <div className="bg-light rounded-4 p-3 mb-4">
-                                            {
-                                                ACTIVE_SESSIONS.map(session=>{
-                                                    const DeviceIcon = session.icon;
-                                                    return (
-                                                        <div className="d-flex align-items-center gap-2 py-2" key={session.id}>
-                                                            <DeviceIcon className="text-secondary" />
-                                                            <span className="small flex-grow-1">{session.device}</span>
-                                                            <small className="text-muted">{session.activity}</small>
-                                                        </div>
-                                                    )
-                                                })
-                                            }
-                                        </div>
-                                    )
-                                }
-
-                                <div className="alert alert-warning border-0 rounded-4 small">
-                                    <FaExclamationTriangle className="me-2" /> Unsaved forms or drafts in this session may be lost.
-                                </div>
-
-                                <div className="d-grid gap-2">
-                                    <button className="btn btn-danger btn-lg" onClick={logoutHandler}>
-                                        <FaSignOutAlt className="mb-2" /> {logoutAllDevices ? 'Log Out All Devices' : 'Yes, Log Me Out.'}
-                                    </button>
-
-                                    <button className="btn btn-light">
-                                        <FaSignOutAlt className="mb-2" onClick={goToDashboard}/> Return to Dashboard
-                                    </button>
-                                </div>
-                              
-                            </div>
 
                             {
                                 stage === 'processing' && (
                                 <div className="d-flex flex-column justify-content-center align-items-center p-5" style={{minHeight: 500}}>
                                     <span className="processing-icon mb-4"><FaSpinner className="spinning" /></span>
                                     <h4 className="fw-bold mb-2">Signing you out....</h4>
-                                    <p className="text-muted mb-4">Securely ending you current session.</p>
+                                    <p className="text-muted mb-4">{logoutAllDevices ? 'Closing your session across all devices.' : 'Securely ending you current session.'}</p>
 
                                     <div className="w-75 progress" style={{height: 7}}>
                                         <div className="w-100 progress-bar progress-bar-striped grobress-bar-animated"></div>
@@ -316,10 +357,10 @@ const Logout = ()=>{
                             }
 
                             {
-                                stage === 'processing' && (
+                                stage === 'success' && (
                                 <div className="d-flex flex-column justify-content-center align-items-center p-5" style={{minHeight: 500}}>
                                     <span className="success-icon mb-4"><FaCheckCircle /></span>
-                                    <h4 className="fw-bold mb-2">Signing you out....</h4>
+                                    <h4 className="fw-bold mb-2">Logged out successfully.</h4>
                                     <p className="text-muted mb-4">Your current administrator session has been closed.</p>
 
                                     <p className="small text-muted mb-4">
