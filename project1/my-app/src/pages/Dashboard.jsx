@@ -1,11 +1,102 @@
 import React, {useState,useMemo} from "react";
 import {Link} from "react-router";
-import { FaCalendarAlt, FaFileAlt, FaSync, FaSyncAlt } from "react-icons/fa";
+import { FaArrowDown, FaArrowRight, FaArrowUp, FaCalendarAlt, FaChartLine, FaDollarSign, FaFileAlt, FaPlus, FaShoppingBag, FaSync, FaSyncAlt, FaUserPlus, FaUsers } from "react-icons/fa";
+
+const DASHBOARDDATAS = {
+    today: {
+        metrics:{
+            revenue: 4280,
+            orders: 138,
+            customers: 46,
+            conversion: 5.8
+        },
+        changes: {
+            revenue: 12.4,
+            orders: 8.2,
+            customers: 6.7,
+            conversion: -1.3
+        }
+    },
+    week: {
+        metrics:{
+            revenue: 28450,
+            orders: 824,
+            customers: 286,
+            conversion: 6.4
+        },
+        changes: {
+            revenue: 15.8,
+            orders: 10.6,
+            customers: 9.2,
+            conversion: 2.1
+        }
+    },
+    month: {
+        metrics:{
+            revenue: 118600,
+            orders: 3450,
+            customers: 1248,
+            conversion: 6.9
+        },
+        changes: {
+            revenue: 18.7,
+            orders: 12.3,
+            customers: 11.5,
+            conversion: 3.2
+        }
+    },
+    year: {
+        metrics:{
+            revenue: 1248500,
+            orders: 36820,
+            customers: 13740,
+            conversion: 7.2
+        },
+        changes: {
+            revenue: 24.5,
+            orders: 19.8,
+            customers: 16.4,
+            conversion: 4.6
+        }
+    }
+}
+
+const currency = new Intl.NumberFormat("en-US",{
+    style: "currency",
+    currency: "USD"
+});
+
+const number = new Intl.NumberFormat('en-US');
+
+const MetricCard = ({title,description,value,change,color,icon:Icon})=>{
+    const positive = change >= 0;
+
+    return (
+        <div className="h-100 card command-card">
+            <div className="card-body p-4">
+                <div className="d-flex justify-content-between align-items-start mb-3">
+                    <span className={`bg-${color} bg-opacity-10 text-${color} metric-icon`}>
+                        <Icon />
+                    </span>
+
+                    <span className={`small fw-semibold ${positive ? 'text-success' : 'text-danger'}`}>
+                        {positive ? <FaArrowUp/> : <FaArrowDown/>} {Math.abs(change)}%
+                    </span>
+                </div>
+                <h4 className="fw-bold mb-1">{value}</h4>
+                <p className="small fw-semibold mb-1">{title}</p>
+                <small className="text-muted">{description}</small>
+            </div>
+        </div>
+    )
+};
 
 const Dashboard = ()=>{
     const [lastUpdated, setLastUpdated] = useState(new Date());
     const [period, setPeriod] = useState("week");
     const [refreshing, setRefreshing] = useState(false);
+
+    const perioddata = DASHBOARDDATAS[period];
 
     const greeting = useMemo(()=>{
         const hour = new Date().getHours();
@@ -63,13 +154,15 @@ const Dashboard = ()=>{
 
             <style>{
             `
+            .main-dashboard .welcome-card{
+                background: linear-gradient(130deg, #0b03fc, #fc03f8);
+                color: #fff;
+            }
+
             .main-dashboard .command-card{
                 border: 0;
                 border-radius: 16px;
                 box-shadow: 0 5px 18px rgba(0,0,0,.07);
-
-                background: linear-gradient(130deg, #0b03fc, #fc03f8);
-                color: #fff;
             }
 
             .main-dashboard .circle-pattern{
@@ -110,10 +203,47 @@ const Dashboard = ()=>{
                     transform: rotate(360deg);
                 }
             }
+
+            .main-dashboard .metric-icon{
+                width: 46px;
+                height: 46px;
+                font-size: 17px;
+                border-radius: 12px;
+
+                display: inline-flex;
+                justify-content: center;
+                align-items: center;
+            }
+            
+            .main-dashboard .quick-action{
+                height: 100%;
+                text-decoration: none;
+                color: #444;
+                border: 1px solid #eee;
+                border-radius: 15px;
+
+                transition: .2s ease;
+            }
+            
+            .main-dashboard .quick-action:hover{
+                border-color: blue;
+                color:blue;
+                transform: translateY(-2px);
+            }
+
+            .main-dashboard .quick-icon{
+                width: 38px;
+                height: 38px;
+                border-radius: 8px;
+
+                display: inline-flex;
+                justify-content:center;
+                align-items:center;
+            }
             `    
             }</style>
 
-            <div className="card command-card position-relative overflow-hidden mb-4">
+            <div className="card welcome-card command-card position-relative overflow-hidden mb-4">
                 <div className="circle-pattern"></div>
                 <div className="card-body p-4">
                     <div className="row">
@@ -153,7 +283,7 @@ const Dashboard = ()=>{
                         <option value="today">Today</option>
                         <option value="week">This Week</option>
                         <option value="month">This Month</option>
-                        <option value="year">Today</option>
+                        <option value="year">This Year</option>
                     </select>
 
                     <button className="btn btn-outline-primary" onClick={refreshHandler} disabled={refreshing}>
@@ -164,7 +294,52 @@ const Dashboard = ()=>{
 
             <div className="row g-4 mb-4">
                 <div className="col-lg-3 col-md-6">
+                    <MetricCard title="Total Revenue" description="Completed order revenue" value={currency.format(perioddata.metrics.revenue)} change={perioddata.changes.revenue} color="success" icon={FaDollarSign} />
+                </div>
+                <div className="col-lg-3 col-md-6">
+                    <MetricCard title="Total Orders" description="All customer orders" value={number.format(perioddata.metrics.orders)} change={perioddata.changes.orders} color="primary" icon={FaShoppingBag} />
+                </div>
+                <div className="col-lg-3 col-md-6">
+                    <MetricCard title="New Customers" description="Newly registered users" value={number.format(perioddata.metrics.customers)} change={perioddata.changes.customers} color="info" icon={FaUsers} />
+                </div>
+                <div className="col-lg-3 col-md-6">
+                    <MetricCard title="Coversion Rate" description="Visitors who purchased" value={`${perioddata.metrics.conversion}%`} change={perioddata.changes.conversion} color="warning" icon={FaChartLine} />
+                </div>
+            </div>
 
+            <div className="card command-card mb-4">
+                <div className="card-body">
+                    <div>
+                        <h6>Quick Actions</h6>
+                        <small>Jump directly to common administrator tasks.</small>
+                    </div>
+
+                    <div className="row g-3">
+                        {
+                            [
+                                {to: "/users", label: "Add User", description: "Create an account", icon: FaUserPlus, color: "primary"},
+                                {to: "/products", label: "Add Product", description: "Update inventory", icon: FaPlus, color: "success"},
+                                {to: "/reports", label: "Sale Report", description: "Review performance", icon: FaFileAlt, color: "warning"},
+                                {to: "/calendar", label: "New Event", description: "Schedule activity", icon: FaCalendarAlt, color: "info"},
+                            ].map(action=>{
+                                const ActionIcon = action.icon;
+                                return (
+                                    <div className="col-md-3 col-sm-6" key={action.label}>
+                                        <Link to={action.to} className="d-flex align-items-center gap-3 p-3 quick-action">
+                                            <span className={`bg-${action.color} bg-opacity-10 text-${action.color} quick-icon`}>
+                                                <ActionIcon />
+                                            </span>
+                                            <span className="flex-grow-1">
+                                                <strong className="d-block small">{action.label}</strong>
+                                                <small className="text-muted">{action.description}</small>
+                                            </span>
+                                            <FaArrowRight size={12}/>
+                                        </Link>
+                                    </div>
+                                )
+                            })
+                        }
+                    </div>
                 </div>
             </div>
 
