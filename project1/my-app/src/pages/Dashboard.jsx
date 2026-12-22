@@ -15,7 +15,15 @@ const DASHBOARDDATAS = {
             orders: 8.2,
             customers: 6.7,
             conversion: -1.3
-        }
+        },
+        chart: [
+            {label: "8 AM", revenue: 280, orders: 9},
+            {label: "10 AM", revenue: 520, orders: 17},
+            {label: "12 AM", revenue: 740, orders: 14},
+            {label: "2 PM", revenue: 680, orders: 21},
+            {label: "4 PM", revenue: 960, orders: 31},
+            {label: "6 PM", revenue: 1100, orders: 36},
+        ]
     },
     week: {
         metrics:{
@@ -29,7 +37,16 @@ const DASHBOARDDATAS = {
             orders: 10.6,
             customers: 9.2,
             conversion: 2.1
-        }
+        },
+        chart: [
+            {label: "Mon", revenue: 3200, orders: 96},
+            {label: "Tue", revenue: 3850, orders: 112},
+            {label: "Web", revenue: 3540, orders: 105},
+            {label: "Thu", revenue: 4210, orders: 121},
+            {label: "Fri", revenue: 4680, orders: 138},
+            {label: "Sat", revenue: 4050, orders: 116},
+            {label: "Sun", revenue: 4920, orders: 136},
+        ]
     },
     month: {
         metrics:{
@@ -43,7 +60,13 @@ const DASHBOARDDATAS = {
             orders: 12.3,
             customers: 11.5,
             conversion: 3.2
-        }
+        },
+        chart: [
+            {label: "Week 1", revenue: 24800, orders: 710},
+            {label: "Week 2", revenue: 27600, orders: 805},
+            {label: "Week 3", revenue: 30200, orders: 886},
+            {label: "Week 4", revenue: 36000, orders: 1049},
+        ]
     },
     year: {
         metrics:{
@@ -57,13 +80,28 @@ const DASHBOARDDATAS = {
             orders: 19.8,
             customers: 16.4,
             conversion: 4.6
-        }
+        },
+        chart: [
+            {label: "Jan", revenue: 74000, orders: 2210},
+            {label: "Feb", revenue: 81000, orders: 2390},
+            {label: "Mar", revenue: 89500, orders: 2580},
+            {label: "Apr", revenue: 948000, orders: 2790},
+            {label: "May", revenue: 102400, orders: 3010},
+            {label: "Jun", revenue: 108600, orders: 3180},
+            {label: "Jul", revenue: 116900, orders: 3420},
+            {label: "Aug", revenue: 110200, orders: 3260},
+            {label: "Sep", revenue: 119800, orders: 3510},
+            {label: "Oct", revenue: 124500, orders: 3680},
+            {label: "Nov", revenue: 133400, orders: 3920},
+            {label: "Dec", revenue: 145800, orders: 4270},
+        ]
     }
 }
 
 const currency = new Intl.NumberFormat("en-US",{
     style: "currency",
-    currency: "USD"
+    currency: "USD",
+    maximumFractionDigits: 0
 });
 
 const number = new Intl.NumberFormat('en-US');
@@ -94,6 +132,7 @@ const MetricCard = ({title,description,value,change,color,icon:Icon})=>{
 const Dashboard = ()=>{
     const [lastUpdated, setLastUpdated] = useState(new Date());
     const [period, setPeriod] = useState("week");
+    const [chart,setChart] = useState("revenue");
     const [refreshing, setRefreshing] = useState(false);
 
     const perioddata = DASHBOARDDATAS[period];
@@ -339,6 +378,54 @@ const Dashboard = ()=>{
                                 )
                             })
                         }
+                    </div>
+                </div>
+            </div>
+
+            <div className="row g-4 mb-4">
+                <div className="col-md-8">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-8">
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <h6 className="fw-bold mb-1">Performance Overview</h6>
+                                    <small className="text-muted">Revenue and order volume for the selected period.</small>
+                                </div>
+                                <div className="btn-group btn-group-sm">
+                                    <button className={`btn ${chart == "revenue" ? "btn-primary" : "btn-outline-primary"}`} onClick={()=>setChart("revenue")}>Revenue</button>
+                                    <button className={`btn ${chart == "orders" ? "btn-primary" : "btn-outline-primary"}`} onClick={()=>setChart("orders")}>Orders</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card-body p-4">
+                            <div className="chart-container">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-md-4">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-0">
+                            <h6 className="fw-bold mb-1">Order Status</h6>
+                            <small className="text-muted">Distribution of current orders</small>
+                        </div>
+                        <div className="card-body p-4">
+                            <div>
+
+                            </div>
+                            <div className="row g-3">
+                                <div className="col-6">
+                                    <div className="d-flex align-items-center gap-2">
+                                        <span className="health-dot"></span>
+                                        <small className="text-muted"></small>
+                                        <strong className="small"></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
