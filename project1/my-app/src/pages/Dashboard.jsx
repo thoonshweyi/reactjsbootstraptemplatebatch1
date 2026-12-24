@@ -1,6 +1,6 @@
 import React, {useState,useMemo} from "react";
 import {Link} from "react-router";
-import { FaArrowDown, FaArrowRight, FaArrowUp, FaCalendarAlt, FaChartLine, FaDollarSign, FaFileAlt, FaPlus, FaShoppingBag, FaSync, FaSyncAlt, FaUserPlus, FaUsers } from "react-icons/fa";
+import { FaArrowDown, FaArrowRight, FaArrowUp, FaBell, FaBoxOpen, FaCalendarAlt, FaChartLine, FaCheckCircle, FaClock, FaDatabase, FaDollarSign, FaExclamation, FaEye, FaFileAlt, FaPlus, FaServer, FaShieldAlt, FaShoppingBag, FaSync, FaSyncAlt, FaUserPlus, FaUsers, FaWallet } from "react-icons/fa";
 
 const DASHBOARDDATAS = {
     today: {
@@ -105,6 +105,36 @@ const currency = new Intl.NumberFormat("en-US",{
 });
 
 const number = new Intl.NumberFormat('en-US');
+
+const RECENT_ORDERS = [
+    {id:"ORD-1024", customer: "Kyaw Kyaw", initials: "KK", product: "MaceBook Pro 14", amount: "2199", status: "Completed", time: "2 min ago"},
+    {id:"ORD-1023", customer: "Su Su", initials: "SS", product: "Office Chair", amount: "488", status: "Pending", time: "12 min ago"},
+    {id:"ORD-1022", customer: "Aung Aung", initials: "AA", product: "iPhone 17 Pro", amount: "6357", status: "Completed", time: "24 min ago"},
+    {id:"ORD-1021", customer: "Mya Mya", initials: "MM", product: "Running Shoes", amount: "312", status: "Processing", time: "48 min ago"},
+    {id:"ORD-1020", customer: "Zaw Zaw", initials: "ZZ", product: "Headphones", amount: "520", status: "Cancelled", time: "1h ago"},
+];
+
+const  STATUS_CLASS = {
+    Completed: "success",
+    Pending: "warning",
+    Processing: "primary",
+    Cancelled: "danger"
+};
+
+const ACTIVITIES = [
+    {id:1, title: "New customer registered", detail: "Thiri created a customer account", time: "3 min ago", icon: FaUserPlus, color: "primary"},
+    {id:2, title: "Payment received", detail: "Order ORD_1024 was paid successfully", time: "8 min ago", icon: FaWallet, color: "success"},
+    {id:3, title: "Low stock warning", detail: "Wireless Mouse has only 4 unit left.", time: "32 min ago", icon: FaExclamation, color: "warning"},
+    {id:4, title: "Report generated", detail: "Monthly sales report is ready.", time: "2hr ago", icon: FaFileAlt, color: "info"},
+    {id:5, title: "Database backup", detail: "Automatic backup completed", time: "3hr ago", icon: FaDatabase, color: "seondary"},
+];
+
+const STOCK_ALERTS = [
+    {id:1, product: "Wireless Mouse", sku: "WM-1004", stock: 4, alert: 10},
+    {id:1, product: "USB-C Hub", sku: "UH-2012", stock: 6, alert: 12},
+    {id:1, product: "Office Chair", sku: "OC-1018", stock: 3, alert: 8},
+    {id:1, product: "Mechanical Keyboard", sku: "MK-4025", stock: 7, alert: 15},
+];
 
 const MetricCard = ({title,description,value,change,color,icon:Icon})=>{
     const positive = change >= 0;
@@ -429,6 +459,165 @@ const Dashboard = ()=>{
                     </div>
                 </div>
             </div>
+
+            <div className="row g-4 mb-4">
+                <div className="col-md-8">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-8">
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <h6 className="fw-bold mb-1">Recent Orders</h6>
+                                    <small className="text-muted">Latest customer transactions</small>
+                                </div>
+                                <div className="btn-group btn-group-sm">
+                                    <Link  to="report" className="btn btn-link btn-sm text-decoration-none">View all <FaArrowRight/> </Link>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card-body p-0">
+                            <div className="table-responsive">
+                                <table className="table table-hover mb-0">
+                                    <thead className="table-light">
+                                        <tr>
+                                            <th className="ps-4">Order</th>
+                                            <th>Customer</th>
+                                            <th>Product</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>View</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {
+                                            RECENT_ORDERS.map(order=>(
+                                                <tr key={order.id}>
+                                                    <td className="ps-4">
+                                                        <strong className="small text-primary d-block">{order.id}</strong>
+                                                        <small className="text-muted">{order.time}</small>
+                                                    </td>
+                                                    <td>
+                                                        <div className="d-flex align-items-ceter gap-2">
+                                                            <span className="customer-avatar">{order.initials}</span>
+                                                            <span className="small fw-semibold">{order.customer}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="small">{order.product}</td>
+                                                    <td className="fw-semibold">{currency.format(order.amount)}</td>
+                                                    <td>
+                                                        <span className={`badge bg-${STATUS_CLASS[order.status]} bg-opacity-10 text-${STATUS_CLASS[order.status]} px-3 py-2`}>{order.status}</span>
+                                                    </td>
+                                                    <td className="text-end pe-4"><Link to="/reports" className="btn btn-light btn-sm text-primary"><FaEye /></Link></td>
+                                                </tr>
+                                            ))
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-md-4">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-0">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="fw-bold mb-1">Recent Activity</h6>
+                                    <small className="text-muted">Later administrator events</small>
+                                </div>
+                                <FaBell className="text-primary" />
+                            </div>
+                        </div>
+
+                        <div className="card-body p-4">
+                           {
+                            ACTIVITIES.map(activity=>{
+                                const ActivityIcon = activity.icon;
+                                return (
+                                    <div className="d-flex gap-3 activity-item" key={activity.id}>
+                                        <span className={`bg-${activity.color} bg-opacity-10 text-${activity.color} activity-icon`}><ActivityIcon /></span>
+                                        <div className="">
+                                            <h6 className="small fw-semibold mb-1">{activity.title}</h6>
+                                            <p className="small text-muted mb-1">{activity.detail}</p>
+                                            <small className="text-muted"><FaClock/> {activity.time}</small>
+                                        </div>
+                                    </div>
+                                )
+                            })
+                           }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="row g-4 mb-4">
+                <div className="col-md-7">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-8">
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div>
+                                    <h6 className="fw-bold mb-1">Low Stock Akerts</h6>
+                                    <small className="text-muted">Products requiring inventory attention.</small>
+                                </div>
+                                <span className="badge bg-danger bg-opacity-10 text-danger px-3 py-2">4 alerts</span>
+                            </div>
+                        </div>
+
+                        <div className="card-body p-0">
+                           <div>
+                                <span  className="bg-danger bg-opacity-10 text-danger activity-icon"><FaBoxOpen/></span>
+                                <div>
+                                    <div className="progress">
+                                        <div className="progress-bar bg-danger"></div>
+                                    </div>
+                                </div>
+                                <Link to="/products" className="btn btn-light btn-sm text-primary"><FaArrowRight /></Link>
+                           </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-md-5">
+                    <div className="card h-100 command-card">
+                        <div className="card-header bg-white border-0 p-4 pb-0">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 className="fw-bold mb-1">System Health</h6>
+                                    <small className="text-muted">Live service avaibility</small>
+                                </div>
+                                <FaServer className="text-primary" />
+                            </div>
+                        </div>
+
+                        <div className="card-body p-4">
+                           {
+                            [
+                                ["API Server", "Operational", "99.99% uptime", FaServer],
+                                ["Database", "Operational", "18 ms response", FaDatabase],
+                                ["Authentication", "Operational", "All checks passed", FaShieldAlt],
+                                ["Backgroud Jobs", "Operational", "0 failed jobs", FaCheckCircle],
+
+                            ].map(([service, status, detail, Icon])=>{
+                                return (
+                                    <div className="d-flex align-items-center border-bottom py-3 gap-3" key={service}>
+                                        <span className="bg-success bg-opacity-10 text-success activity-icon"><Icon /></span>
+                                        <div className="flex-grow-1">
+                                            <h6 className="small fw-semibold mb-1">{service}</h6>
+                                            <small className="text-muted">{detail}</small>
+                                        </div>
+                                        <span className="small text-success"><span className="bg-success me-1 health-dot"></span>{status}</span>
+                                    </div>
+                                )
+                            })
+                           }
+
+                           <div className="alert alert-success small border-0 rounded-4 mt-4 mb-0"><FaCheckCircle className="me-2"/> All system are operating normally.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
 
             <h6 className="mb-4">Dashboard Overview</h6>
 
